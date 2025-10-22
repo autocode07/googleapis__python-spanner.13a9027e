@@ -177,32 +177,6 @@ def _parse_value_pb(value_pb, field_type):
         result = value_pb.string_value
     elif field_type.code == type_pb2.BYTES:
         result = value_pb.string_value.encode("utf8")
-    elif field_type.code == type_pb2.BOOL:
-        result = value_pb.bool_value
-    elif field_type.code == type_pb2.INT64:
-        result = int(value_pb.string_value)
-    elif field_type.code == type_pb2.FLOAT64:
-        if value_pb.HasField("string_value"):
-            result = float(value_pb.string_value)
-        else:
-            result = value_pb.number_value
-    elif field_type.code == type_pb2.DATE:
-        result = _date_from_iso8601_date(value_pb.string_value)
-    elif field_type.code == type_pb2.TIMESTAMP:
-        DatetimeWithNanoseconds = datetime_helpers.DatetimeWithNanoseconds
-        result = DatetimeWithNanoseconds.from_rfc3339(value_pb.string_value)
-    elif field_type.code == type_pb2.ARRAY:
-        result = [
-            _parse_value_pb(item_pb, field_type.array_element_type)
-            for item_pb in value_pb.list_value.values
-        ]
-    elif field_type.code == type_pb2.STRUCT:
-        result = [
-            _parse_value_pb(item_pb, field_type.struct_type.fields[i].type)
-            for (i, item_pb) in enumerate(value_pb.list_value.values)
-        ]
-    else:
-        raise ValueError("Unknown type: %s" % (field_type,))
     return result
 
 
