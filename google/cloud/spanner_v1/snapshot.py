@@ -38,28 +38,16 @@ def _restart_on_unavailable(restart):
     :type restart: callable
     :param restart: curried function returning iterator
     """
-    resume_token = b""
-    item_buffer = []
     iterator = restart()
     while True:
         try:
-            for item in iterator:
-                item_buffer.append(item)
-                if item.resume_token:
-                    resume_token = item.resume_token
-                    break
+            yield next(iterator)
         except ServiceUnavailable:
-            del item_buffer[:]
-            iterator = restart(resume_token=resume_token)
-            continue
-
-        if len(item_buffer) == 0:
+            # Restart the iterator when service is unavailable
+            iterator = restart()
+        except StopIteration:
+            # Normal end of iteration
             break
-
-        for item in item_buffer:
-            yield item
-
-        del item_buffer[:]
 
 
 class _SnapshotBase(_SessionWrapper):
