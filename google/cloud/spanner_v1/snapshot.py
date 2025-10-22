@@ -397,7 +397,7 @@ class _SnapshotBase(_SessionWrapper):
         return [partition.partition_token for partition in response.partitions]
 
 
-class Snapshot(_SnapshotBase):
+class Snapshot():
     """Allow a set of reads / SQL statements with shared staleness.
 
     See
